@@ -1,13 +1,15 @@
-const mysql = require('mysql2');
+const mysql = require("mysql2/promise");
 require('dotenv').config();
 
-const connection = mysql.createConnection({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
-  port:process.env.DB_PORT || 3306
-});
+const createConnection = async () => {
+  const connection = await mysql.createConnection({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASS,
+    database: process.env.DB_NAME,
+    port: process.env.DB_PORT || 3306
+  });
+  return connection;
+};
 
-
-module.exports = connection;
+module.exports = createConnection();

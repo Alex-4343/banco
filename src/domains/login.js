@@ -1,12 +1,13 @@
-
-const connection = require("../../bd_conection/bd");
+const getConnection = require("../../bd_conection/bd");
 
 class loginDomain {
   async register(data) {
     try {
+      const connection = await getConnection;
       console.log("Registro de usuario en el dominio");
       const {
         Nombre,
+        Apellido,
         IdTipoDocumento,
         Documento,
         Direccion,
@@ -15,27 +16,43 @@ class loginDomain {
         Clave
       } = data;
 
+      // Validar tipo de documento
+      const [tipoDocRows] = await connection.query(
+        'SELECT 1 FROM tipoDocumento WHERE IdTipoDocumento = ?',
+        [IdTipoDocumento]
+      );
+
+      if (tipoDocRows.length === 0) {
+        return {
+          flag: false,
+          status: 400,
+          message: "El tipo de documento no existe",
+          data: null
+        };
+      }
+
+      // Por ahora usaremos un valor por defecto para IdCantidadHabitante
+      const IdCantidadHabitante = 1; // Asegúrate de que este ID existe en la tabla cantidadHabitante
+
       const sqlInsert = `
-        INSERT INTO cuentahabiente
-        (nombre, id_tipo_documento, documento, direccion, telefono, id_ciudad, clave)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO titular 
+        (Nombre, Apellido, IdTipoDocumento, NumeroDocumento, IdCantidadHabitante)
+        VALUES (?, ?, ?, ?, ?)
       `;
 
       const [result] = await connection.query(sqlInsert, [
         Nombre,
+        Apellido,
         IdTipoDocumento,
         Documento,
-        Direccion,
-        Telefono,
-        IdCiudad,
-        Clave
+        IdCantidadHabitante
       ]);
 
       if (!result || result.affectedRows === 0) {
         return {
           flag: false,
           status: 404,
-          message: "No se pudo registrar el usuario",
+          message: "No se pudo registrar el titular",
           data: null,
         };
       }
@@ -43,15 +60,16 @@ class loginDomain {
       return {
         flag: true,
         status: 200,
-        message: "Usuario registrado exitosamente",
+        message: "Titular registrado exitosamente",
         data: { insertId: result.insertId }
       };
+
     } catch (error) {
       console.error("Error en loginDomain.register:", error);
       return {
         flag: false,
         status: 500,
-        message: "Error interno en el dominio",
+        message: "Error interno en el dominio: " + error.message,
         data: null,
       };
     }

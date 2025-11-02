@@ -1,5 +1,5 @@
 const express = require("express");
-const CiudadesDomain = require("../domains/ciudaddes");
+const CiudadesDomain = require("../domains/ciudades");
 
 class CiudadesController {
   constructor(ciudadesDomain) {
@@ -37,3 +37,4 @@ class CiudadesController {
     }
   }
 }
+module.exports = CiudadesController;
