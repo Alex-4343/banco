@@ -1,0 +1,325 @@
+# DOCUMENTACIÓN API - CIUDADES
+===============================================
+
+## DESCRIPCIÓN GENERAL
+Esta API permite gestionar las ciudades del sistema bancario.
+Incluye operaciones CRUD completas con validaciones y manejo de errores.
+La tabla ciudad usa AUTO_INCREMENT para generar IDs automáticamente.
+
+## ARCHIVOS CREADOS
+- src/domains/ciudades.js (Lógica de negocio)
+- src/routes/ciudadesController.js (Controlador HTTP)
+
+## BASE URL
+http://localhost:3000
+
+===============================================
+## ENDPOINTS DISPONIBLES
+===============================================
+
+### 1. OBTENER TODAS LAS CIUDADES
+**Método:** GET
+**URL:** /api/ciudades/
+**Descripción:** Retorna todas las ciudades registradas ordenadas alfabéticamente
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Ciudades obtenidas exitosamente",
+    "data": [
+        {
+            "IdCiudad": 1,
+            "Nombre": "Barranquilla"
+        },
+        {
+            "IdCiudad": 2,
+            "Nombre": "Bogotá"
+        },
+        {
+            "IdCiudad": 3,
+            "Nombre": "Cali"
+        }
+    ]
+}
+
+**Respuesta Error (500):**
+{
+    "success": false,
+    "message": "Error interno del servidor",
+    "data": null
+}
+
+===============================================
+
+### 2. OBTENER CIUDAD POR ID
+**Método:** GET
+**URL:** /api/ciudades/{id}
+**Parámetros:** 
+- id (number): ID de la ciudad
+
+**Ejemplo:** GET /api/ciudades/1
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Ciudad encontrada",
+    "data": {
+        "IdCiudad": 1,
+        "Nombre": "Bogotá"
+    }
+}
+
+**Respuesta Error (404):**
+{
+    "success": false,
+    "message": "Ciudad no encontrada",
+    "data": null
+}
+
+**Respuesta Error (400):**
+{
+    "success": false,
+    "message": "ID de ciudad inválido",
+    "data": null
+}
+
+===============================================
+
+### 3. CREAR NUEVA CIUDAD
+**Método:** POST
+**URL:** /api/ciudades/
+**Content-Type:** application/json
+
+**Body Requerido:**
+{
+    "Nombre": "Medellín"
+}
+
+**Validaciones:**
+- Nombre: Requerido, mínimo 2 caracteres, no puede estar vacío
+- El nombre no debe existir (validación case-insensitive)
+- IdCiudad: Se genera automáticamente (AUTO_INCREMENT)
+
+**Respuesta Exitosa (201):**
+{
+    "success": true,
+    "message": "Ciudad creada exitosamente",
+    "data": {
+        "IdCiudad": 5,
+        "Nombre": "Medellín"
+    }
+}
+
+**Respuesta Error (400):**
+{
+    "success": false,
+    "message": "El nombre de la ciudad es requerido y debe tener al menos 2 caracteres",
+    "data": null
+}
+
+**Respuesta Error (409):**
+{
+    "success": false,
+    "message": "Ya existe una ciudad con ese nombre",
+    "data": null
+}
+
+===============================================
+
+### 4. ACTUALIZAR CIUDAD
+**Método:** PUT
+**URL:** /api/ciudades/{id}
+**Content-Type:** application/json
+
+**Parámetros:**
+- id (number): ID de la ciudad a actualizar
+
+**Body Requerido:**
+{
+    "Nombre": "Bogotá D.C."
+}
+
+**Ejemplo:** PUT /api/ciudades/1
+
+**Validaciones:**
+- id: Debe ser número válido y existir
+- Nombre: Requerido, mínimo 2 caracteres
+- No debe existir otra ciudad con el mismo nombre
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Ciudad actualizada exitosamente",
+    "data": {
+        "IdCiudad": 1,
+        "Nombre": "Bogotá D.C."
+    }
+}
+
+**Respuesta Error (404):**
+{
+    "success": false,
+    "message": "Ciudad no encontrada",
+    "data": null
+}
+
+**Respuesta Error (409):**
+{
+    "success": false,
+    "message": "Ya existe otra ciudad con ese nombre",
+    "data": null
+}
+
+===============================================
+
+### 5. ELIMINAR CIUDAD
+**Método:** DELETE
+**URL:** /api/ciudades/{id}
+
+**Parámetros:**
+- id (number): ID de la ciudad a eliminar
+
+**Ejemplo:** DELETE /api/ciudades/5
+
+**Validaciones:**
+- La ciudad debe existir
+- No debe estar siendo usada por ninguna sucursal
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Ciudad eliminada exitosamente",
+    "data": null
+}
+
+**Respuesta Error (404):**
+{
+    "success": false,
+    "message": "Ciudad no encontrada",
+    "data": null
+}
+
+**Respuesta Error (409):**
+{
+    "success": false,
+    "message": "No se puede eliminar la ciudad porque está siendo utilizada por sucursales",
+    "data": null
+}
+
+===============================================
+## EJEMPLOS COMPLETOS PARA POSTMAN
+===============================================
+
+### COLECCIÓN POSTMAN:
+
+1. **Obtener Todas las Ciudades**
+   - GET http://localhost:3000/api/ciudades/
+   - Headers: Content-Type: application/json
+
+2. **Obtener Ciudad por ID**
+   - GET http://localhost:3000/api/ciudades/1
+   - Headers: Content-Type: application/json
+
+3. **Crear Nueva Ciudad**
+   - POST http://localhost:3000/api/ciudades/
+   - Headers: Content-Type: application/json
+   - Body (raw JSON):
+   {
+       "Nombre": "Cartagena"
+   }
+
+4. **Actualizar Ciudad**
+   - PUT http://localhost:3000/api/ciudades/1
+   - Headers: Content-Type: application/json
+   - Body (raw JSON):
+   {
+       "Nombre": "Bogotá D.C."
+   }
+
+5. **Eliminar Ciudad**
+   - DELETE http://localhost:3000/api/ciudades/5
+   - Headers: Content-Type: application/json
+
+===============================================
+## CÓDIGOS DE ESTADO HTTP
+===============================================
+
+200 - OK: Operación exitosa
+201 - Created: Recurso creado exitosamente
+400 - Bad Request: Datos de entrada inválidos
+404 - Not Found: Recurso no encontrado
+409 - Conflict: Conflicto (nombre duplicado o recurso en uso)
+500 - Internal Server Error: Error interno del servidor
+
+===============================================
+## ESTRUCTURA DE RESPUESTA
+===============================================
+
+Todas las respuestas siguen la siguiente estructura:
+{
+    "success": boolean,
+    "message": string,
+    "data": object|array|null
+}
+
+- success: Indica si la operación fue exitosa
+- message: Mensaje descriptivo del resultado
+- data: Datos retornados (null en caso de error)
+
+===============================================
+## VALIDACIONES IMPLEMENTADAS
+===============================================
+
+### CREATE (POST):
+- Nombre: Requerido, tipo string, no vacío, mínimo 2 caracteres
+- Validación de duplicados (case-insensitive)
+- IdCiudad se genera automáticamente
+
+### UPDATE (PUT):
+- ID: Debe ser número válido y existir en la base de datos
+- Nombre: Requerido, tipo string, no vacío, mínimo 2 caracteres
+- Validación de duplicados excluyendo la ciudad actual
+
+### DELETE (DELETE):
+- ID: Debe ser número válido y existir en la base de datos
+- Validación de integridad referencial (no se puede eliminar si está en uso)
+
+### GET BY ID:
+- ID: Debe ser número válido
+
+===============================================
+## NOTAS TÉCNICAS
+===============================================
+
+1. **Base de Datos:** MySQL
+2. **Framework:** Express.js con arquitectura por capas
+3. **Validaciones:** Se realizan tanto en controlador como en dominio
+4. **Transacciones:** Cada operación usa promesas de mysql2
+5. **Integridad Referencial:** Se valida antes de eliminar registros
+6. **Búsquedas:** Los nombres se comparan sin distinción de mayúsculas/minúsculas
+7. **Ordenamiento:** Las ciudades se retornan ordenadas alfabéticamente
+
+===============================================
+## DEPENDENCIAS
+===============================================
+
+- express: Framework web
+- mysql2/promise: Driver de MySQL con soporte para promesas
+- dotenv: Manejo de variables de entorno
+
+===============================================
+## CONFIGURACIÓN REQUERIDA (.env)
+===============================================
+
+PORT=3000
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=root
+DB_NAME=banco
+DB_PORT=3306
+
+===============================================
+
+Fecha de creación: 2 de Noviembre de 2025
+Desarrollado por: GitHub Copilot
+Versión: 1.0

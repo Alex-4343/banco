@@ -1,0 +1,323 @@
+# DOCUMENTACIÓN API - TIPOS DE DOCUMENTO
+===============================================
+
+## DESCRIPCIÓN GENERAL
+Esta API permite gestionar los tipos de documentos del sistema bancario.
+Incluye operaciones CRUD completas con validaciones y manejo de errores.
+La tabla tipoDocumento usa AUTO_INCREMENT para generar IDs automáticamente.
+
+## ARCHIVOS CREADOS
+- src/domains/tipoDocumento.js (Lógica de negocio)
+- src/routes/tipoDocumentoController.js (Controlador HTTP)
+- fix_tipoDocumento_table.sql (Script para configurar AUTO_INCREMENT)
+
+## BASE URL
+http://localhost:3000
+
+## CONFIGURACIÓN REQUERIDA
+- Ejecutar fix_tipoDocumento_table.sql para configurar AUTO_INCREMENT
+- La tabla debe estar configurada con IdTipoDocumento como AUTO_INCREMENT
+
+===============================================
+## ENDPOINTS DISPONIBLES
+===============================================
+
+### 1. OBTENER TODOS LOS TIPOS DE DOCUMENTO
+**Método:** GET
+**URL:** /api/tipoDocumento/
+**Descripción:** Retorna todos los tipos de documentos registrados
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Tipos de documentos obtenidos exitosamente",
+    "data": [
+        {
+            "IdTipoDocumento": 1,
+            "Descripcion": "Cedula de Ciudadania"
+        },
+        {
+            "IdTipoDocumento": 2,
+            "Descripcion": "Pasaporte"
+        }
+    ]
+}
+
+**Respuesta Error (500):**
+{
+    "success": false,
+    "message": "Error interno del servidor",
+    "data": null
+}
+
+===============================================
+
+### 2. OBTENER TIPO DE DOCUMENTO POR ID
+**Método:** GET
+**URL:** /api/tipoDocumento/{id}
+**Parámetros:** 
+- id (number): ID del tipo de documento
+
+**Ejemplo:** GET /api/tipoDocumento/1
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Tipo de documento encontrado",
+    "data": {
+        "IdTipoDocumento": 1,
+        "Descripcion": "Cedula de Ciudadania"
+    }
+}
+
+**Respuesta Error (404):**
+{
+    "success": false,
+    "message": "Tipo de documento no encontrado",
+    "data": null
+}
+
+**Respuesta Error (400):**
+{
+    "success": false,
+    "message": "ID de tipo de documento inválido",
+    "data": null
+}
+
+===============================================
+
+### 3. CREAR NUEVO TIPO DE DOCUMENTO
+**Método:** POST
+**URL:** /api/tipoDocumento/
+**Content-Type:** application/json
+
+**Body Requerido:**
+{
+    "Descripcion": "Tarjeta de Extranjeria"
+}
+
+**Validaciones:**
+- Descripcion: Requerida, mínimo 3 caracteres, no puede estar vacía
+- IdTipoDocumento: Se genera automáticamente (AUTO_INCREMENT)
+
+**Respuesta Exitosa (201):**
+{
+    "success": true,
+    "message": "Tipo de documento creado exitosamente",
+    "data": {
+        "IdTipoDocumento": 7,
+        "Descripcion": "Tarjeta de Extranjeria"
+    }
+}
+
+**Respuesta Error (400):**
+{
+    "success": false,
+    "message": "La descripción es requerida y debe tener al menos 3 caracteres",
+    "data": null
+}
+
+**Nota:** No necesitas enviar IdTipoDocumento, se genera automáticamente.
+
+===============================================
+
+### 4. ACTUALIZAR TIPO DE DOCUMENTO
+**Método:** PUT
+**URL:** /api/tipoDocumento/{id}
+**Content-Type:** application/json
+
+**Parámetros:**
+- id (number): ID del tipo de documento a actualizar
+
+**Body Requerido:**
+{
+    "Descripcion": "Cedula de Ciudadania Actualizada"
+}
+
+**Ejemplo:** PUT /api/tipoDocumento/1
+
+**Validaciones:**
+- id: Debe ser número válido y existir
+- Descripcion: Requerida, mínimo 3 caracteres
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Tipo de documento actualizado exitosamente",
+    "data": {
+        "IdTipoDocumento": 1,
+        "Descripcion": "Cedula de Ciudadania Actualizada"
+    }
+}
+
+**Respuesta Error (404):**
+{
+    "success": false,
+    "message": "Tipo de documento no encontrado",
+    "data": null
+}
+
+===============================================
+
+### 5. ELIMINAR TIPO DE DOCUMENTO
+**Método:** DELETE
+**URL:** /api/tipoDocumento/{id}
+
+**Parámetros:**
+- id (number): ID del tipo de documento a eliminar
+
+**Ejemplo:** DELETE /api/tipoDocumento/4
+
+**Validaciones:**
+- El tipo de documento debe existir
+- No debe estar siendo usado por ningún titular
+
+**Respuesta Exitosa (200):**
+{
+    "success": true,
+    "message": "Tipo de documento eliminado exitosamente",
+    "data": null
+}
+
+**Respuesta Error (404):**
+{
+    "success": false,
+    "message": "Tipo de documento no encontrado",
+    "data": null
+}
+
+**Respuesta Error (409):**
+{
+    "success": false,
+    "message": "No se puede eliminar el tipo de documento porque está siendo utilizado",
+    "data": null
+}
+
+===============================================
+## EJEMPLOS COMPLETOS PARA POSTMAN
+===============================================
+
+### COLECCIÓN POSTMAN:
+
+1. **Obtener Todos**
+   - GET http://localhost:3000/api/tipoDocumento/
+   - Headers: Content-Type: application/json
+
+2. **Obtener por ID**
+   - GET http://localhost:3000/api/tipoDocumento/1
+   - Headers: Content-Type: application/json
+
+3. **Crear Nuevo**
+   - POST http://localhost:3000/api/tipoDocumento/
+   - Headers: Content-Type: application/json
+   - Body (raw JSON):
+   {
+       "Descripcion": "Licencia de Conducir"
+   }
+
+4. **Actualizar**
+   - PUT http://localhost:3000/api/tipoDocumento/5
+   - Headers: Content-Type: application/json
+   - Body (raw JSON):
+   {
+       "Descripcion": "Licencia de Conducir Actualizada"
+   }
+
+5. **Eliminar**
+   - DELETE http://localhost:3000/api/tipoDocumento/5
+   - Headers: Content-Type: application/json
+
+===============================================
+## CÓDIGOS DE ESTADO HTTP
+===============================================
+
+200 - OK: Operación exitosa
+201 - Created: Recurso creado exitosamente
+400 - Bad Request: Datos de entrada inválidos
+404 - Not Found: Recurso no encontrado
+409 - Conflict: Conflicto (ID duplicado o recurso en uso)
+500 - Internal Server Error: Error interno del servidor
+
+===============================================
+## ESTRUCTURA DE RESPUESTA
+===============================================
+
+Todas las respuestas siguen la siguiente estructura:
+{
+    "success": boolean,
+    "message": string,
+    "data": object|array|null
+}
+
+- success: Indica si la operación fue exitosa
+- message: Mensaje descriptivo del resultado
+- data: Datos retornados (null en caso de error)
+
+===============================================
+## NOTAS TÉCNICAS
+===============================================
+
+1. **Base de Datos:** MySQL
+2. **Framework:** Express.js con arquitectura por capas
+3. **Validaciones:** Se realizan tanto en controlador como en dominio
+4. **Transacciones:** Cada operación usa promesas de mysql2
+5. **Integridad Referencial:** Se valida antes de eliminar registros
+6. **Logs:** Errores se registran en consola para debugging
+
+===============================================
+## DEPENDENCIAS
+===============================================
+
+- express: Framework web
+- mysql2/promise: Driver de MySQL con soporte para promesas
+- dotenv: Manejo de variables de entorno
+
+===============================================
+## CONFIGURACIÓN REQUERIDA (.env)
+===============================================
+
+PORT=3000
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=root
+DB_NAME=banco
+DB_PORT=3306
+
+===============================================
+## VALIDACIONES IMPLEMENTADAS
+===============================================
+
+### CREATE (POST):
+- Descripcion: Requerida, tipo string, no vacía, mínimo 3 caracteres
+- Se valida tanto en controlador como en dominio
+- IdTipoDocumento se genera automáticamente
+
+### UPDATE (PUT):
+- ID: Debe ser número válido y existir en la base de datos
+- Descripcion: Requerida, tipo string, no vacía, mínimo 3 caracteres
+- Se valida tanto en controlador como en dominio
+
+### DELETE (DELETE):
+- ID: Debe ser número válido y existir en la base de datos
+- Validación de integridad referencial (no se puede eliminar si está en uso)
+
+### GET BY ID:
+- ID: Debe ser número válido
+
+===============================================
+## CAMBIOS REALIZADOS (v1.1)
+===============================================
+
+- ✅ Corregido AUTO_INCREMENT en tabla tipoDocumento
+- ✅ Eliminada necesidad de enviar IdTipoDocumento en CREATE
+- ✅ Agregadas validaciones robustas en dominio y controlador
+- ✅ Corregido error de doble llamada en controlador CREATE
+- ✅ Mejorado manejo de errores con validación de tipos
+- ✅ Actualizada documentación con ejemplos corregidos
+
+===============================================
+
+Fecha de creación: 2 de Noviembre de 2025
+Última actualización: 2 de Noviembre de 2025
+Desarrollado por: GitHub Copilot
+Versión: 1.1

@@ -14,18 +14,20 @@ const CiudadesDomain = require('./src/domains/ciudades'); // corregido: "ciudade
 // importar controladores (ajusta si exportan named exports)
 const { LoginController } = require('./src/routes/loginController');
 const CiudadesControllerClass = require('./src/routes/ciudadesController');
+const TipoDocumentoControllerClass = require('./src/routes/tipoDocumentoController');
 
 // instancias de dominio
 const loginDomain = new LoginDomain();
-const ciudadesDomain = new CiudadesDomain();
 
-// instancias de controlador (pasando la instancia del dominio)
+// instancias de controlador
 const loginController = new LoginController(loginDomain);
-const ciudadesController = new CiudadesControllerClass(ciudadesDomain);
+const ciudadesController = new CiudadesControllerClass();
+const tipoDocumentoController = new TipoDocumentoControllerClass();
 
 // rutas
 app.use('/api', loginController.router);
-app.use('/api', ciudadesController.router);
+app.use('/api', ciudadesController.getRoutes());
+app.use('/api', tipoDocumentoController.getRoutes());
 
 
 

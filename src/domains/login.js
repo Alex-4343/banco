@@ -31,8 +31,38 @@ class loginDomain {
         };
       }
 
+      // Validar ciudad
+      const [ciudadRows] = await connection.query(
+        'SELECT 1 FROM ciudad WHERE IdCiudad = ?',
+        [IdCiudad]
+      );
+
+      if (ciudadRows.length === 0) {
+        return {
+          flag: false,
+          status: 400,
+          message: "La ciudad especificada no existe",
+          data: null
+        };
+      }
+
       // Por ahora usaremos un valor por defecto para IdCantidadHabitante
-      const IdCantidadHabitante = 1; // Asegúrate de que este ID existe en la tabla cantidadHabitante
+      const IdCantidadHabitante = 1; // Valor por defecto: 1-2 habitantes
+
+      // Validar que existe el IdCantidadHabitante
+      const [cantidadRows] = await connection.query(
+        'SELECT 1 FROM cantidadHabitante WHERE IdCantidadHabitante = ?',
+        [IdCantidadHabitante]
+      );
+
+      if (cantidadRows.length === 0) {
+        return {
+          flag: false,
+          status: 400,
+          message: "Error de configuración: No existen datos de cantidad de habitantes",
+          data: null
+        };
+      }
 
       const sqlInsert = `
         INSERT INTO titular 
